@@ -1,4 +1,4 @@
-# FE19 - Class Component Advanced Concepts, Refs, and Error Boundaries.
+# FE19 - Class Component Advanced Concepts, Refs, and Error Boundaries
 
 ## Task Overview
 
