@@ -1,33 +1,46 @@
 import React, { Component } from 'react';
 
+const ALL_DEPARTMENTS = ['All', 'Engineering', 'Design', 'Marketing', 'HR', 'Finance'];
+
 class EmployeeFilter extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      filterText: ''
+      activeDept: 'All'
     };
   }
 
-  handleChange = (e) => {
-    this.setState({ filterText: e.target.value });
+  handleChip = (dept) => {
+    this.setState({ activeDept: dept });
   };
 
   render() {
     const { employees, render } = this.props;
-    const { filterText } = this.state;
+    const { activeDept } = this.state;
 
-    const filtered = employees.filter((emp) =>
-      emp.department.toLowerCase().includes(filterText.toLowerCase())
-    );
+    const filtered =
+      activeDept === 'All'
+        ? employees
+        : employees.filter((emp) => emp.department === activeDept);
 
     return (
       <div>
-        <input
-          type="text"
-          placeholder="Filter by department"
-          value={filterText}
-          onChange={this.handleChange}
-        />
+        <div className="chips">
+          {ALL_DEPARTMENTS.map((dept) => (
+            <button
+              key={dept}
+              className={'chip' + (activeDept === dept ? ' active' : '')}
+              onClick={() => this.handleChip(dept)}
+            >
+              {dept}
+              {dept !== 'All' && (
+                <span style={{ marginLeft: '5px', opacity: 0.7 }}>
+                  ({employees.filter((e) => e.department === dept).length})
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
         {render(filtered)}
       </div>
     );
