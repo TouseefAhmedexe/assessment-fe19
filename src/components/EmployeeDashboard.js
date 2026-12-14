@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 
 const DEPT_COLORS = {
   Engineering: 'badge-engineering',
@@ -18,36 +19,16 @@ class EmployeeDashboard extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      employees: [
-        { id: 1, name: 'Ali Hassan',    department: 'Engineering', salary: 75000, status: 'Active',   joined: '2021-03-15' },
-        { id: 2, name: 'Sara Khan',     department: 'Design',      salary: 65000, status: 'Active',   joined: '2020-07-01' },
-        { id: 3, name: 'Umar Farooq',   department: 'Marketing',   salary: 60000, status: 'On Leave', joined: '2019-11-20' },
-        { id: 4, name: 'Ayesha Malik',  department: 'HR',          salary: 55000, status: 'Active',   joined: '2022-01-10' },
-        { id: 5, name: 'Bilal Ahmed',   department: 'Finance',     salary: 80000, status: 'Active',   joined: '2018-05-30' },
-        { id: 6, name: 'Fatima Zahra',  department: 'Engineering', salary: 72000, status: 'Inactive', joined: '2023-02-14' },
-        { id: 7, name: 'Hamza Tariq',   department: 'Design',      salary: 67000, status: 'Active',   joined: '2021-09-05' },
-        { id: 8, name: 'Nadia Siddiq',  department: 'Marketing',   salary: 58000, status: 'Active',   joined: '2020-04-22' }
-      ],
       searchValue: '',
       sortKey: 'id',
       sortAsc: true,
-      selectedId: null,
-      nextId: 9
+      selectedId: null
     };
     this.searchInputRef = React.createRef();
   }
 
   componentDidMount() {
     this.searchInputRef.current.focus();
-    if (this.props.onStatsChange) {
-      this.props.onStatsChange(this.state.employees);
-    }
-  }
-
-  componentDidUpdate(prevProps, prevState) {
-    if (prevState.employees !== this.state.employees && this.props.onStatsChange) {
-      this.props.onStatsChange(this.state.employees);
-    }
   }
 
   handleSearch = (e) => {
@@ -68,20 +49,14 @@ class EmployeeDashboard extends Component {
   handleDelete = (id, e) => {
     e.stopPropagation();
     this.setState((prev) => ({
-      employees: prev.employees.filter((emp) => emp.id !== id),
       selectedId: prev.selectedId === id ? null : prev.selectedId
     }));
-  };
-
-  handleAdd = (newEmp) => {
-    this.setState((prev) => ({
-      employees: [...prev.employees, { ...newEmp, id: prev.nextId }],
-      nextId: prev.nextId + 1
-    }));
+    this.props.onDelete(id);
   };
 
   getFiltered() {
-    const { employees, searchValue, sortKey, sortAsc } = this.state;
+    const { employees } = this.props;
+    const { searchValue, sortKey, sortAsc } = this.state;
     const term = searchValue.toLowerCase();
     const filtered = employees.filter(
       (emp) =>
@@ -108,7 +83,8 @@ class EmployeeDashboard extends Component {
   }
 
   render() {
-    const { searchValue, selectedId } = this.state;
+    const { employees, onAddClick } = this.props;
+    const { searchValue, selectedId, sortKey } = this.state;
     const filtered = this.getFiltered();
 
     return (
@@ -122,13 +98,17 @@ class EmployeeDashboard extends Component {
               placeholder="Search by name, department or status..."
               value={searchValue}
               onChange={this.handleSearch}
+              aria-label="Search employees"
             />
           </div>
-          <button className="btn btn-outline" onClick={() => this.searchInputRef.current.focus()}>
+          <button
+            className="btn btn-outline"
+            onClick={() => this.searchInputRef.current.focus()}
+          >
             Focus Search
           </button>
-          {this.props.onAddClick && (
-            <button className="btn btn-primary" onClick={this.props.onAddClick}>
+          {onAddClick && (
+            <button className="btn btn-primary" onClick={onAddClick}>
               + Add Employee
             </button>
           )}
@@ -138,22 +118,22 @@ class EmployeeDashboard extends Component {
           <table>
             <thead>
               <tr>
-                <th className={this.state.sortKey === 'id' ? 'sorted' : ''} onClick={() => this.handleSort('id')}>
+                <th className={sortKey === 'id' ? 'sorted' : ''} onClick={() => this.handleSort('id')}>
                   # {this.renderSortArrow('id')}
                 </th>
-                <th className={this.state.sortKey === 'name' ? 'sorted' : ''} onClick={() => this.handleSort('name')}>
+                <th className={sortKey === 'name' ? 'sorted' : ''} onClick={() => this.handleSort('name')}>
                   Name {this.renderSortArrow('name')}
                 </th>
-                <th className={this.state.sortKey === 'department' ? 'sorted' : ''} onClick={() => this.handleSort('department')}>
+                <th className={sortKey === 'department' ? 'sorted' : ''} onClick={() => this.handleSort('department')}>
                   Department {this.renderSortArrow('department')}
                 </th>
-                <th className={this.state.sortKey === 'salary' ? 'sorted' : ''} onClick={() => this.handleSort('salary')}>
+                <th className={sortKey === 'salary' ? 'sorted' : ''} onClick={() => this.handleSort('salary')}>
                   Salary {this.renderSortArrow('salary')}
                 </th>
-                <th className={this.state.sortKey === 'status' ? 'sorted' : ''} onClick={() => this.handleSort('status')}>
+                <th className={sortKey === 'status' ? 'sorted' : ''} onClick={() => this.handleSort('status')}>
                   Status {this.renderSortArrow('status')}
                 </th>
-                <th className={this.state.sortKey === 'joined' ? 'sorted' : ''} onClick={() => this.handleSort('joined')}>
+                <th className={sortKey === 'joined' ? 'sorted' : ''} onClick={() => this.handleSort('joined')}>
                   Joined {this.renderSortArrow('joined')}
                 </th>
                 <th>Action</th>
@@ -201,7 +181,7 @@ class EmployeeDashboard extends Component {
         </div>
 
         {selectedId && (() => {
-          const emp = this.state.employees.find((e) => e.id === selectedId);
+          const emp = employees.find((e) => e.id === selectedId);
           if (!emp) return null;
           return (
             <div style={{ marginTop: '12px', background: '#eff6ff', borderRadius: '10px', padding: '14px 18px', fontSize: '13px', color: '#1e40af' }}>
@@ -213,5 +193,20 @@ class EmployeeDashboard extends Component {
     );
   }
 }
+
+EmployeeDashboard.propTypes = {
+  employees: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.number.isRequired,
+      name: PropTypes.string.isRequired,
+      department: PropTypes.string.isRequired,
+      salary: PropTypes.number.isRequired,
+      status: PropTypes.string.isRequired,
+      joined: PropTypes.string.isRequired
+    })
+  ).isRequired,
+  onDelete: PropTypes.func.isRequired,
+  onAddClick: PropTypes.func
+};
 
 export default EmployeeDashboard;

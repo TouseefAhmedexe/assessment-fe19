@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 import './App.css';
 import ErrorBoundary from './components/ErrorBoundary';
 import EmployeeDashboard from './components/EmployeeDashboard';
@@ -6,49 +7,40 @@ import EmployeeCard from './components/EmployeeCard';
 import EmployeeFilter from './renderProps/EmployeeFilter';
 import BrokenEmployee from './components/BrokenEmployee';
 import AddEmployeeForm from './components/AddEmployeeForm';
+import Avatar from './components/Avatar';
 import withLogger from './hoc/withLogger';
 
 const LoggedEmployeeCard = withLogger(EmployeeCard);
 
 const TABS = ['Dashboard', 'Cards (HOC)', 'Filter (Render Props)', 'Error Boundary'];
 
+const INITIAL_EMPLOYEES = [
+  { id: 1, name: 'Ali Hassan',   department: 'Engineering', salary: 75000, status: 'Active',   joined: '2021-03-15' },
+  { id: 2, name: 'Sara Khan',    department: 'Design',      salary: 65000, status: 'Active',   joined: '2020-07-01' },
+  { id: 3, name: 'Umar Farooq',  department: 'Marketing',   salary: 60000, status: 'On Leave', joined: '2019-11-20' },
+  { id: 4, name: 'Ayesha Malik', department: 'HR',          salary: 55000, status: 'Active',   joined: '2022-01-10' },
+  { id: 5, name: 'Bilal Ahmed',  department: 'Finance',     salary: 80000, status: 'Active',   joined: '2018-05-30' },
+  { id: 6, name: 'Fatima Zahra', department: 'Engineering', salary: 72000, status: 'Inactive', joined: '2023-02-14' },
+  { id: 7, name: 'Hamza Tariq',  department: 'Design',      salary: 67000, status: 'Active',   joined: '2021-09-05' },
+  { id: 8, name: 'Nadia Siddiq', department: 'Marketing',   salary: 58000, status: 'Active',   joined: '2020-04-22' }
+];
+
 class App extends Component {
   constructor(props) {
     super(props);
     this.state = {
       activeTab: 'Dashboard',
-      employees: [
-        { id: 1, name: 'Ali Hassan',   department: 'Engineering', salary: 75000, status: 'Active',   joined: '2021-03-15' },
-        { id: 2, name: 'Sara Khan',    department: 'Design',      salary: 65000, status: 'Active',   joined: '2020-07-01' },
-        { id: 3, name: 'Umar Farooq',  department: 'Marketing',   salary: 60000, status: 'On Leave', joined: '2019-11-20' },
-        { id: 4, name: 'Ayesha Malik', department: 'HR',          salary: 55000, status: 'Active',   joined: '2022-01-10' },
-        { id: 5, name: 'Bilal Ahmed',  department: 'Finance',     salary: 80000, status: 'Active',   joined: '2018-05-30' },
-        { id: 6, name: 'Fatima Zahra', department: 'Engineering', salary: 72000, status: 'Inactive', joined: '2023-02-14' },
-        { id: 7, name: 'Hamza Tariq',  department: 'Design',      salary: 67000, status: 'Active',   joined: '2021-09-05' },
-        { id: 8, name: 'Nadia Siddiq', department: 'Marketing',   salary: 58000, status: 'Active',   joined: '2020-04-22' }
-      ],
-      showModal: false,
+      employees: INITIAL_EMPLOYEES,
       nextId: 9,
+      showModal: false,
       shouldBreak: false,
-      errorLog: [],
-      stats: { total: 8, active: 6, onLeave: 1, inactive: 1 }
+      boundaryHasError: false,
+      errorLog: []
     };
-    this.dashboardRef = React.createRef();
   }
 
   handleTabChange = (tab) => {
     this.setState({ activeTab: tab });
-  };
-
-  handleStatsChange = (employees) => {
-    this.setState({
-      stats: {
-        total: employees.length,
-        active: employees.filter((e) => e.status === 'Active').length,
-        onLeave: employees.filter((e) => e.status === 'On Leave').length,
-        inactive: employees.filter((e) => e.status === 'Inactive').length
-      }
-    });
   };
 
   handleAddEmployee = (newEmp) => {
@@ -59,19 +51,36 @@ class App extends Component {
     }));
   };
 
+  handleDeleteEmployee = (id) => {
+    this.setState((prev) => ({
+      employees: prev.employees.filter((emp) => emp.id !== id)
+    }));
+  };
+
   handleError = (message) => {
     const time = new Date().toLocaleTimeString();
     this.setState((prev) => ({
+      boundaryHasError: true,
       errorLog: [{ time, message, type: 'error' }, ...prev.errorLog].slice(0, 10)
     }));
   };
 
   handleErrorReset = () => {
-    this.setState({ shouldBreak: false });
+    this.setState({ shouldBreak: false, boundaryHasError: false });
   };
 
+  getStats() {
+    const { employees } = this.state;
+    return {
+      total: employees.length,
+      active: employees.filter((e) => e.status === 'Active').length,
+      onLeave: employees.filter((e) => e.status === 'On Leave').length,
+      inactive: employees.filter((e) => e.status === 'Inactive').length
+    };
+  }
+
   renderStats() {
-    const { stats } = this.state;
+    const stats = this.getStats();
     return (
       <div className="stats-bar">
         <div className="stat-card">
@@ -95,14 +104,15 @@ class App extends Component {
   }
 
   renderDashboard() {
+    const { employees } = this.state;
     return (
       <div className="section">
         <div className="section-title">Employee Table</div>
         {this.renderStats()}
         <ErrorBoundary onError={this.handleError}>
           <EmployeeDashboard
-            ref={this.dashboardRef}
-            onStatsChange={this.handleStatsChange}
+            employees={employees}
+            onDelete={this.handleDeleteEmployee}
             onAddClick={() => this.setState({ showModal: true })}
           />
         </ErrorBoundary>
@@ -153,15 +163,12 @@ class App extends Component {
               <div className="filter-results">
                 {filtered.map((emp) => (
                   <div key={emp.id} className="filter-row">
-                    <div
-                      className="filter-row-avatar"
-                      style={{ background: ['#3b82f6','#8b5cf6','#ec4899','#f59e0b','#10b981','#ef4444','#06b6d4','#6366f1'][(emp.id - 1) % 8] }}
-                    >
-                      {emp.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
-                    </div>
+                    <Avatar id={emp.id} name={emp.name} size={36} />
                     <div>
                       <div className="filter-row-name">{emp.name}</div>
-                      <div className="filter-row-dept">{emp.department} · Rs. {emp.salary.toLocaleString()}</div>
+                      <div className="filter-row-dept">
+                        {emp.department} · Rs. {emp.salary.toLocaleString()}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -174,7 +181,7 @@ class App extends Component {
   }
 
   renderErrorDemo() {
-    const { shouldBreak, errorLog } = this.state;
+    const { shouldBreak, boundaryHasError, errorLog } = this.state;
     return (
       <div className="section">
         <div className="section-title">Error Boundary Demo</div>
@@ -188,10 +195,11 @@ class App extends Component {
           </p>
           <div style={{ display: 'flex', gap: '10px' }}>
             <button
-              className={'btn ' + (shouldBreak ? 'btn-outline' : 'btn-danger')}
-              onClick={() => this.setState({ shouldBreak: !shouldBreak })}
+              className="btn btn-danger"
+              disabled={boundaryHasError}
+              onClick={() => this.setState({ shouldBreak: true })}
             >
-              {shouldBreak ? 'Fix Component' : 'Break Component'}
+              Break Component
             </button>
           </div>
 
@@ -243,10 +251,10 @@ class App extends Component {
           ))}
         </div>
 
-        {activeTab === 'Dashboard'              && this.renderDashboard()}
-        {activeTab === 'Cards (HOC)'            && this.renderCards()}
-        {activeTab === 'Filter (Render Props)'  && this.renderFilter()}
-        {activeTab === 'Error Boundary'         && this.renderErrorDemo()}
+        {activeTab === 'Dashboard'             && this.renderDashboard()}
+        {activeTab === 'Cards (HOC)'           && this.renderCards()}
+        {activeTab === 'Filter (Render Props)' && this.renderFilter()}
+        {activeTab === 'Error Boundary'        && this.renderErrorDemo()}
 
         {showModal && (
           <AddEmployeeForm
@@ -258,5 +266,7 @@ class App extends Component {
     );
   }
 }
+
+App.propTypes = {};
 
 export default App;

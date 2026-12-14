@@ -1,20 +1,19 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 
 class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
     this.state = {
       hasError: false,
-      errorMessage: '',
-      errorStack: ''
+      errorMessage: ''
     };
   }
 
   static getDerivedStateFromError(error) {
     return {
       hasError: true,
-      errorMessage: error.message,
-      errorStack: error.stack || ''
+      errorMessage: error.message
     };
   }
 
@@ -27,7 +26,7 @@ class ErrorBoundary extends Component {
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, errorMessage: '', errorStack: '' });
+    this.setState({ hasError: false, errorMessage: '' });
     if (this.props.onReset) {
       this.props.onReset();
     }
@@ -51,5 +50,11 @@ class ErrorBoundary extends Component {
     return this.props.children;
   }
 }
+
+ErrorBoundary.propTypes = {
+  onError: PropTypes.func,
+  onReset: PropTypes.func,
+  children: PropTypes.node.isRequired
+};
 
 export default ErrorBoundary;

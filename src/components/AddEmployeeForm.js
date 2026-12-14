@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 
 const DEPARTMENTS = ['Engineering', 'Design', 'Marketing', 'HR', 'Finance'];
 const STATUSES = ['Active', 'Inactive', 'On Leave'];
@@ -23,7 +24,10 @@ class AddEmployeeForm extends Component {
 
   handleChange = (e) => {
     const { name, value } = e.target;
-    this.setState({ [name]: value, errors: { ...this.state.errors, [name]: '' } });
+    this.setState((prev) => ({
+      [name]: value,
+      errors: { ...prev.errors, [name]: '' }
+    }));
   };
 
   validate() {
@@ -49,7 +53,6 @@ class AddEmployeeForm extends Component {
       status: this.state.status,
       joined: this.state.joined
     });
-    this.props.onClose();
   };
 
   render() {
@@ -61,8 +64,9 @@ class AddEmployeeForm extends Component {
           <div className="modal-title">Add New Employee</div>
           <form onSubmit={this.handleSubmit}>
             <div className="form-group">
-              <label>Full Name</label>
+              <label htmlFor="emp-name">Full Name</label>
               <input
+                id="emp-name"
                 ref={this.nameInputRef}
                 name="name"
                 type="text"
@@ -74,8 +78,13 @@ class AddEmployeeForm extends Component {
             </div>
 
             <div className="form-group">
-              <label>Department</label>
-              <select name="department" value={department} onChange={this.handleChange}>
+              <label htmlFor="emp-department">Department</label>
+              <select
+                id="emp-department"
+                name="department"
+                value={department}
+                onChange={this.handleChange}
+              >
                 {DEPARTMENTS.map((d) => (
                   <option key={d} value={d}>{d}</option>
                 ))}
@@ -83,8 +92,9 @@ class AddEmployeeForm extends Component {
             </div>
 
             <div className="form-group">
-              <label>Salary (Rs.)</label>
+              <label htmlFor="emp-salary">Salary (Rs.)</label>
               <input
+                id="emp-salary"
                 name="salary"
                 type="number"
                 placeholder="e.g. 70000"
@@ -95,8 +105,13 @@ class AddEmployeeForm extends Component {
             </div>
 
             <div className="form-group">
-              <label>Status</label>
-              <select name="status" value={status} onChange={this.handleChange}>
+              <label htmlFor="emp-status">Status</label>
+              <select
+                id="emp-status"
+                name="status"
+                value={status}
+                onChange={this.handleChange}
+              >
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -104,8 +119,9 @@ class AddEmployeeForm extends Component {
             </div>
 
             <div className="form-group">
-              <label>Joining Date</label>
+              <label htmlFor="emp-joined">Joining Date</label>
               <input
+                id="emp-joined"
                 name="joined"
                 type="date"
                 value={joined}
@@ -132,5 +148,10 @@ class AddEmployeeForm extends Component {
     );
   }
 }
+
+AddEmployeeForm.propTypes = {
+  onAdd: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired
+};
 
 export default AddEmployeeForm;

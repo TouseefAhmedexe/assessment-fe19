@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import PropTypes from 'prop-types';
 
 const ALL_DEPARTMENTS = ['All', 'Engineering', 'Design', 'Marketing', 'HR', 'Finance'];
 
@@ -17,6 +18,8 @@ class EmployeeFilter extends Component {
   render() {
     const { employees, render } = this.props;
     const { activeDept } = this.state;
+
+    if (typeof render !== 'function') return null;
 
     const filtered =
       activeDept === 'All'
@@ -46,5 +49,10 @@ class EmployeeFilter extends Component {
     );
   }
 }
+
+EmployeeFilter.propTypes = {
+  employees: PropTypes.array.isRequired,
+  render: PropTypes.func.isRequired
+};
 
 export default EmployeeFilter;

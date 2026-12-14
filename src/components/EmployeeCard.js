@@ -1,8 +1,6 @@
 import React, { Component } from 'react';
-
-const AVATAR_COLORS = [
-  '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#ef4444', '#06b6d4', '#6366f1'
-];
+import PropTypes from 'prop-types';
+import Avatar from './Avatar';
 
 const STATUS_COLORS = {
   Active: 'status-active',
@@ -22,19 +20,6 @@ class EmployeeCard extends Component {
     this.setState((prev) => ({ expanded: !prev.expanded }));
   };
 
-  getInitials(name) {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  }
-
-  getAvatarColor(id) {
-    return AVATAR_COLORS[(id - 1) % AVATAR_COLORS.length];
-  }
-
   render() {
     const { id, name, department, salary, status, joined } = this.props;
     const { expanded } = this.state;
@@ -45,12 +30,7 @@ class EmployeeCard extends Component {
         onClick={this.toggleExpand}
       >
         <div className="emp-card-header">
-          <div
-            className="emp-avatar"
-            style={{ background: this.getAvatarColor(id) }}
-          >
-            {this.getInitials(name)}
-          </div>
+          <Avatar id={id} name={name} size={44} />
           <div>
             <div className="emp-card-name">{name}</div>
             <div className="emp-card-dept">{department}</div>
@@ -83,5 +63,14 @@ class EmployeeCard extends Component {
     );
   }
 }
+
+EmployeeCard.propTypes = {
+  id: PropTypes.number.isRequired,
+  name: PropTypes.string.isRequired,
+  department: PropTypes.string.isRequired,
+  salary: PropTypes.number.isRequired,
+  status: PropTypes.string.isRequired,
+  joined: PropTypes.string.isRequired
+};
 
 export default EmployeeCard;
